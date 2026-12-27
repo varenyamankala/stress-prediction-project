@@ -6,8 +6,7 @@ from sklearn.linear_model import LogisticRegression
 from werkzeug.security import check_password_hash, generate_password_hash
 
 app = Flask(__name__)
-app.secret_key = os.environ.get("FLASK_SECRET_KEY", "dev-only-change-in-production-stress-project")
-
+app.secret_key = os.environ["FLASK_SECRET_KEY"]
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DB_PATH = os.path.join(BASE_DIR, "db.sqlite3")
 
