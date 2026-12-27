@@ -1,84 +1,122 @@
 # Stress Prediction Web Application
 
-## Project Overview
-The Stress Prediction Web Application is a machine learning-based web application designed to estimate stress levels using user-provided lifestyle and daily routine information.
+A Flask web application that estimates stress level (Low, Moderate, or High) from daily lifestyle inputs such as sleep, work/study, exercise, screen time, and social time.
 
-The application provides an interactive dashboard where users can enter their routine details, view predicted stress levels, understand contributing factors, and receive suggested next steps.
+The prediction is made with a scikit-learn Logistic Regression model, and the app shows the predicted level, the model's confidence, simple recommendations, and the signed-in user's recent prediction history.
 
-## Key Features
-- User registration and login
-- Interactive stress prediction dashboard
-- Daily routine and lifestyle input form
-- Machine learning-based stress prediction
-- Prediction confidence visualization
-- Routine breakdown and comparison with target habits
-- Recent prediction history
-- Personalized suggested next steps
+> This is an educational project. Its predictions are not medical diagnoses and are not a substitute for professional mental-health advice.
+
+## Features
+
+- User registration and login with hashed passwords (Werkzeug) and Flask sessions
+- Protected prediction page, accessible only after login
+- Five lifestyle inputs (sleep, work/study, exercise, screen, and social hours), validated on the server
+- Stress-level prediction with model confidence percentage
+- Simple recommendations based on the predicted level
+- Prediction history saved per user in SQLite
 
 ## Technologies Used
-- **Python** – Backend and prediction logic
-- **Django** – Web application framework
-- **HTML** – Web page structure
-- **CSS** – User interface styling
-- **SQLite** – Local database
-- **Machine Learning** – Stress level prediction
-- **Git and GitHub** – Version control
+
+- **Python** – backend and prediction logic
+- **Flask** – web framework, routing, sessions, and Jinja templates
+- **scikit-learn** – Logistic Regression model
+- **NumPy / pandas** – data handling for model input
+- **SQLite** – local database for users and predictions
+- **HTML / CSS / JavaScript** – user interface and form submission
+- **Git and GitHub** – version control
+
+## How the Model Works
+
+The app trains a Logistic Regression classifier at start-up on a small built-in sample dataset that maps lifestyle-hour patterns to Low, Moderate, and High stress labels. It then uses the trained model to predict a level for the user's inputs and reports the model's confidence for that prediction.
+
+This sample dataset is for demonstration and learning purposes. A future improvement is to train and evaluate the model on a larger, sourced dataset with a proper train/test split and accuracy metrics.
 
 ## Project Structure
+
 ```text
 stress-prediction-project/
-├── manage.py
+├── requirements.txt
 ├── check_db.py
-├── stress_project/
-│   ├── app.py
-│   ├── settings.py
-│   ├── urls.py
-│   ├── asgi.py
-│   ├── wsgi.py
-│   ├── static/
-│   │   └── style.css
-│   └── templates/
-│       ├── login.html
-│       ├── register.html
-│       └── predictor.html
-└── .gitignore
+└── stress_project/
+    ├── app.py
+    ├── static/
+    │   └── style.css
+    └── templates/
+        ├── login.html
+        ├── register.html
+        └── predictor.html
 ```
 
 ## How to Run Locally
 
 ### 1. Clone the repository
+
 ```bash
 git clone https://github.com/varenyamankala/stress-prediction-project.git
 cd stress-prediction-project
 ```
 
-### 2. Create a virtual environment
+### 2. Create and activate a virtual environment
+
 ```bash
 python -m venv venv
 ```
 
-Activate it on Windows:
-```cmd
-venv\Scripts\activate
+On Windows (PowerShell):
+
+```powershell
+venv\Scripts\Activate.ps1
+```
+
+On macOS/Linux:
+
+```bash
+source venv/bin/activate
 ```
 
 ### 3. Install dependencies
-Install the Python packages required by the application.
 
-### 4. Configure the secret key
-Set the DJANGO_SECRET_KEY environment variable to a randomly generated secret key before starting the application.
+```bash
+pip install -r requirements.txt
+```
+
+### 4. Set the Flask secret key
+
+Generate a secret key:
+
+```bash
+python -c "import secrets; print(secrets.token_hex(32))"
+```
+
+Then set it as an environment variable. On Windows (PowerShell):
+
+```powershell
+$env:FLASK_SECRET_KEY = "paste-your-generated-key-here"
+```
+
+On macOS/Linux:
+
+```bash
+export FLASK_SECRET_KEY="paste-your-generated-key-here"
+```
+
+Never commit a real secret key to GitHub.
 
 ### 5. Start the application
-Run the project using its entry point and open the local URL displayed in the terminal.
 
-## Project Purpose
-This project demonstrates the integration of machine learning, Python backend development, database management, and web technologies in a practical application.
+```bash
+python stress_project/app.py
+```
+
+Then open the local URL shown in the terminal (by default, `http://127.0.0.1:5000`).
 
 ## Future Improvements
-- Improve prediction accuracy using additional training data
-- Add more detailed visual analytics
-- Improve model evaluation and explainability
+
+- Train and evaluate the model on a larger, sourced dataset
+- Add model evaluation metrics and explainability for predictions
+- Add richer visual analytics for routine patterns
 - Deploy the application online
 
 ## Disclaimer
-This application is an educational project. Its predictions are not medical diagnoses or substitutes for professional mental health advice.
+
+This application is an educational project. Its predictions are not medical diagnoses or substitutes for professional mental-health advice.
