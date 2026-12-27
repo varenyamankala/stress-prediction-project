@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — CalmPulse Stress Predictor</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+  <header class="navbar">
+    <div class="navbar-inner">
+      <a href="/predictor" class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 12h-4l-3 7L9 5l-3 7H2"/>
+          </svg>
+        </span>
+        <span>CalmPulse</span>
+      </a>
+
+      <div class="nav-actions">
+        <div class="user-chip" title="Signed in as {{ username }}">
+          <span class="avatar" aria-hidden="true">{{ username[0] }}</span>
+          <span class="username-text">{{ username }}</span>
+        </div>
+        <a href="/logout" class="btn btn-ghost">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+            <polyline points="16 17 21 12 16 7"/>
+            <line x1="21" y1="12" x2="9" y2="12"/>
+          </svg>
+          <span>Logout</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="dashboard">
+    <section class="page-intro">
+      <div>
+        <h1>Stress Level Predictor</h1>
+        <p>Enter your daily routine below to assess your stress level and see actionable habit tips.</p>
+      </div>
+    </section>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="messages" role="status">
+          {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                {% if category == 'success' %}
+                  <circle cx="12" cy="12" r="9"/>
+                  <path d="m9 12 2 2 4-4"/>
+                {% else %}
+                  <circle cx="12" cy="12" r="9"/>
+                  <path d="M12 8v4m0 4h.01"/>
+                {% endif %}
+              </svg>
+              <span>{{ message }}</span>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    {% if history %}
+      <section class="stats-grid" aria-label="Check-in summary">
+        <div class="stat-card">
+          <span class="stat-label">Recent Check-ins</span>
+          <span class="stat-value">{{ history | length }}</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Latest Prediction</span>
+          <span class="stat-value">
+            <span class="pill pill-{{ history[0].result.split()[0].lower() }}">{{ history[0].result }}</span>
+          </span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Latest Confidence</span>
+          <span class="stat-value">{{ history[0].confidence }}%</span>
+        </div>
+      </section>
+    {% endif %}
+
+    <section class="dash-grid">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>Daily Routine Inputs</h2>
+            <p class="card-sub">Average hours spent per day (0 to 24).</p>
+          </div>
+        </div>
+
+        <form action="/predict" method="post" class="form">
+          <div class="input-grid">
+            <div class="field">
+              <div class="field-head">
+                <label for="sleep" class="field-label">
+                  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                  </svg>
+                  <span>Sleep</span>
+                </label>
+                <span class="field-hint">Goal: 7–8h</span>
+              </div>
+              <div class="input-wrap has-unit">
+                <input id="sleep" type="number" step="0.1" min="0" max="24" name="sleep" placeholder="7.5" value="{{ inputs.sleep if inputs else '' }}" required>
+                <span class="input-unit">hrs/day</span>
+              </div>
+            </div>
+
+            <div class="field">
+              <div class="field-head">
+                <label for="work" class="field-label">
+                  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="2" y="7" width="20" height="14" rx="2"/>
+                    <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/>
+                  </svg>
+                  <span>Work / Study</span>
+                </label>
+                <span class="field-hint">Ideal: ≤ 8h</span>
+              </div>
+              <div class="input-wrap has-unit">
+                <input id="work" type="number" step="0.1" min="0" max="24" name="work" placeholder="8.0" value="{{ inputs.work if inputs else '' }}" required>
+                <span class="input-unit">hrs/day</span>
+              </div>
+            </div>
+
+            <div class="field">
+              <div class="field-head">
+                <label for="exercise" class="field-label">
+                  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M6.5 6.5 17.5 17.5"/>
+                    <path d="m21 21-1-1"/>
+                    <path d="m3 3 1 1"/>
+                    <path d="m18 22 4-4"/>
+                    <path d="m2 6 4-4"/>
+                    <path d="m3 10 7-7"/>
+                    <path d="m14 21 7-7"/>
+                  </svg>
+                  <span>Exercise</span>
+                </label>
+                <span class="field-hint">Goal: 0.5–1.5h</span>
+              </div>
+              <div class="input-wrap has-unit">
+                <input id="exercise" type="number" step="0.1" min="0" max="24" name="exercise" placeholder="1.0" value="{{ inputs.exercise if inputs else '' }}" required>
+                <span class="input-unit">hrs/day</span>
+              </div>
+            </div>
+
+            <div class="field">
+              <div class="field-head">
+                <label for="screen" class="field-label">
+                  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="2" y="3" width="20" height="14" rx="2"/>
+                    <path d="M8 21h8m-4-4v4"/>
+                  </svg>
+                  <span>Screen Time</span>
+                </label>
+                <span class="field-hint">Ideal: ≤ 4h</span>
+              </div>
+              <div class="input-wrap has-unit">
+                <input id="screen" type="number" step="0.1" min="0" max="24" name="screen" placeholder="4.0" value="{{ inputs.screen if inputs else '' }}" required>
+                <span class="input-unit">hrs/day</span>
+              </div>
+            </div>
+
+            <div class="field field-full">
+              <div class="field-head">
+                <label for="social" class="field-label">
+                  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                    <circle cx="9" cy="7" r="4"/>
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                  </svg>
+                  <span>Social Time</span>
+                </label>
+                <span class="field-hint">Goal: 1.5–3h</span>
+              </div>
+              <div class="input-wrap has-unit">
+                <input id="social" type="number" step="0.1" min="0" max="24" name="social" placeholder="2.0" value="{{ inputs.social if inputs else '' }}" required>
+                <span class="input-unit">hrs/day</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-submit">
+            <button type="submit" class="btn btn-primary">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M22 12h-4l-3 7L9 5l-3 7H2"/>
+              </svg>
+              <span>Analyze Stress Level</span>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        {% if result %}
+          <div class="result-panel result-{{ level_class }}">
+            <div class="result-top">
+              <div>
+                <span class="result-kicker">Assessment Result</span>
+                <div class="result-title">{{ result }}</div>
+              </div>
+              <div class="result-pct">
+                <strong>{{ percentage }}%</strong>
+                <span>model confidence</span>
+              </div>
+            </div>
+            <div class="meter-track" role="progressbar" aria-valuenow="{{ percentage }}" aria-valuemin="0" aria-valuemax="100">
+              <div class="meter-fill" style="width: {{ percentage }}%;"></div>
+            </div>
+          </div>
+
+          {% if inputs %}
+            <hr class="section-divider">
+            <h3 class="section-title">Routine Breakdown</h3>
+            <div class="breakdown">
+              {% set sleep_pct = [((inputs.sleep / 8) * 100) | round(0), 100] | min %}
+              <div class="breakdown-row">
+                <div class="breakdown-meta">
+                  <span>Sleep</span>
+                  <span>{{ inputs.sleep }}h / 8h target</span>
+                </div>
+                <div class="mini-track">
+                  <div class="mini-fill {% if inputs.sleep >= 7 %}good{% elif inputs.sleep >= 5.5 %}warn{% else %}alert-bar{% endif %}" style="width: {{ sleep_pct }}%;"></div>
+                </div>
+              </div>
+
+              {% set work_pct = [((inputs.work / 12) * 100) | round(0), 100] | min %}
+              <div class="breakdown-row">
+                <div class="breakdown-meta">
+                  <span>Work / Study</span>
+                  <span>{{ inputs.work }}h / 8h ideal</span>
+                </div>
+                <div class="mini-track">
+                  <div class="mini-fill {% if inputs.work <= 8 %}good{% elif inputs.work <= 9.5 %}warn{% else %}alert-bar{% endif %}" style="width: {{ work_pct }}%;"></div>
+                </div>
+              </div>
+
+              {% set ex_pct = [((inputs.exercise / 1.5) * 100) | round(0), 100] | min %}
+              <div class="breakdown-row">
+                <div class="breakdown-meta">
+                  <span>Exercise</span>
+                  <span>{{ inputs.exercise }}h / 1h target</span>
+                </div>
+                <div class="mini-track">
+                  <div class="mini-fill {% if inputs.exercise >= 0.75 %}good{% elif inputs.exercise >= 0.3 %}warn{% else %}alert-bar{% endif %}" style="width: {{ ex_pct }}%;"></div>
+                </div>
+              </div>
+
+              {% set scr_pct = [((inputs.screen / 10) * 100) | round(0), 100] | min %}
+              <div class="breakdown-row">
+                <div class="breakdown-meta">
+                  <span>Screen Time</span>
+                  <span>{{ inputs.screen }}h / 4h ideal</span>
+                </div>
+                <div class="mini-track">
+                  <div class="mini-fill {% if inputs.screen <= 4 %}good{% elif inputs.screen <= 6.5 %}warn{% else %}alert-bar{% endif %}" style="width: {{ scr_pct }}%;"></div>
+                </div>
+              </div>
+
+              {% set soc_pct = [((inputs.social / 3) * 100) | round(0), 100] | min %}
+              <div class="breakdown-row">
+                <div class="breakdown-meta">
+                  <span>Social Time</span>
+                  <span>{{ inputs.social }}h / 2h target</span>
+                </div>
+                <div class="mini-track">
+                  <div class="mini-fill {% if inputs.social >= 1.5 %}good{% elif inputs.social >= 0.8 %}warn{% else %}alert-bar{% endif %}" style="width: {{ soc_pct }}%;"></div>
+                </div>
+              </div>
+            </div>
+          {% endif %}
+
+          <hr class="section-divider">
+          <h3 class="section-title">Suggested Next Steps</h3>
+          <ul class="tips-list">
+            {% if inputs and inputs.sleep < 6.5 %}
+              <li><span class="tip-dot" aria-hidden="true"></span><span>Aim for 7–8 hours of sleep tonight to help regulate cortisol and focus.</span></li>
+            {% endif %}
+            {% if inputs and inputs.work > 8.5 %}
+              <li><span class="tip-dot" aria-hidden="true"></span><span>Consider short 5-minute breaks every hour to offset long work stretches.</span></li>
+            {% endif %}
+            {% if inputs and inputs.exercise < 0.5 %}
+              <li><span class="tip-dot" aria-hidden="true"></span><span>Add a brisk 20–30 minute walk or light stretch to lower physical tension.</span></li>
+            {% endif %}
+            {% if inputs and inputs.screen > 6 %}
+              <li><span class="tip-dot" aria-hidden="true"></span><span>Step away from screens at least 45 minutes before bedtime.</span></li>
+            {% endif %}
+            {% if inputs and inputs.social < 1 %}
+              <li><span class="tip-dot" aria-hidden="true"></span><span>Reach out to a friend or family member for a quick chat today.</span></li>
+            {% endif %}
+            {% if level_class == 'low' %}
+              <li><span class="tip-dot" aria-hidden="true"></span><span>Great balance! Keep up this steady routine of rest, movement, and connection.</span></li>
+            {% elif level_class == 'moderate' %}
+              <li><span class="tip-dot" aria-hidden="true"></span><span>Small daily resets like hydration and breathing exercises can bring this back down.</span></li>
+            {% else %}
+              <li><span class="tip-dot" aria-hidden="true"></span><span>Prioritize recovery today—lighten non-urgent tasks and protect your sleep window.</span></li>
+            {% endif %}
+          </ul>
+        {% else %}
+          <div class="empty-state">
+            <div class="empty-icon" aria-hidden="true">
+              <svg class="icon icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/>
+                <path d="M8 14s1.5 2 4 2 4-2 4-2"/>
+                <line x1="9" y1="9" x2="9.01" y2="9"/>
+                <line x1="15" y1="9" x2="15.01" y2="9"/>
+              </svg>
+            </div>
+            <h3>Ready for your check-in</h3>
+            <p>Fill out your daily routine hours on the left to view your stress assessment, habit bars, and wellness tips.</p>
+
+            <div class="tier-list">
+              <div class="tier-item">
+                <span class="tier-swatch low" aria-hidden="true"></span>
+                <div>
+                  <strong>Low Stress</strong>
+                  <span>Well-rested with balanced work, activity, and downtime.</span>
+                </div>
+              </div>
+              <div class="tier-item">
+                <span class="tier-swatch moderate" aria-hidden="true"></span>
+                <div>
+                  <strong>Moderate Stress</strong>
+                  <span>Mild strain—a few routine adjustments can restore balance.</span>
+                </div>
+              </div>
+              <div class="tier-item">
+                <span class="tier-swatch high" aria-hidden="true"></span>
+                <div>
+                  <strong>High Stress</strong>
+                  <span>Elevated load—prioritize sleep, breaks, and recovery.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        {% endif %}
+      </div>
+    </section>
+
+    {% if history %}
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h2>Recent Predictions</h2>
+            <p class="card-sub">Your latest saved routine check-ins.</p>
+          </div>
+          <span class="count-badge">Showing {{ history | length }}</span>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Sleep</th>
+                <th>Work</th>
+                <th>Exercise</th>
+                <th>Screen</th>
+                <th>Social</th>
+                <th>Prediction</th>
+                <th>Confidence</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for row in history %}
+                <tr>
+                  <td>{{ row.sleep_hours }}h</td>
+                  <td>{{ row.work_hours }}h</td>
+                  <td>{{ row.exercise_hours }}h</td>
+                  <td>{{ row.screen_time }}h</td>
+                  <td>{{ row.social_time }}h</td>
+                  <td>
+                    <span class="pill pill-{{ row.result.split()[0].lower() }}">{{ row.result }}</span>
+                  </td>
+                  <td>
+                    <div class="conf-cell">
+                      <span class="conf-mini" aria-hidden="true">
+                        <span style="width: {{ row.confidence }}%;"></span>
+                      </span>
+                      <span>{{ row.confidence }}%</span>
+                    </div>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    {% endif %}
+
+    <p class="footer-note">CalmPulse uses a sample logistic regression model for educational self-reflection, not medical advice.</p>
+  </main>
+</body>
+
+</html>

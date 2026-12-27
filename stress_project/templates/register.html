@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Account — CalmPulse Stress Predictor</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+  <main class="auth-page">
+    <div class="auth-shell">
+      <section class="auth-hero">
+        <div>
+          <a href="/" class="brand brand-light">
+            <span class="brand-mark" aria-hidden="true">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 12h-4l-3 7L9 5l-3 7H2"/>
+              </svg>
+            </span>
+            <span>CalmPulse</span>
+          </a>
+
+          <span class="hero-kicker">Start Tracking Today</span>
+          <h1>Build healthier daily habits with clarity.</h1>
+          <p class="hero-text">
+            Create your free local account to save routine check-ins, monitor trends, and get tailored balance suggestions.
+          </p>
+
+          <ul class="feature-list">
+            <li>
+              <span class="feature-icon" aria-hidden="true">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                </svg>
+              </span>
+              <span>Track sleep, work, exercise, screen, and social balance</span>
+            </li>
+            <li>
+              <span class="feature-icon" aria-hidden="true">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                  <path d="m9 12 2 2 4-4"/>
+                </svg>
+              </span>
+              <span>Hashed passwords stored securely in your local database</span>
+            </li>
+            <li>
+              <span class="feature-icon" aria-hidden="true">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48 2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48 2.83-2.83"/>
+                </svg>
+              </span>
+              <span>Actionable guidance based on each prediction</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="spectrum-preview">
+          <div class="spectrum-label">
+            <span>Low Stress</span>
+            <span>Moderate</span>
+            <span>High Stress</span>
+          </div>
+          <div class="spectrum-bar" aria-hidden="true"></div>
+        </div>
+      </section>
+
+      <section class="auth-panel">
+        <div class="auth-panel-header">
+          <h2>Create your account</h2>
+          <p>Set up your username and password in seconds.</p>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            <div class="messages" role="status">
+              {% for category, message in messages %}
+                <div class="alert alert-{{ category }}">
+                  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    {% if category == 'success' %}
+                      <circle cx="12" cy="12" r="9"/>
+                      <path d="m9 12 2 2 4-4"/>
+                    {% else %}
+                      <circle cx="12" cy="12" r="9"/>
+                      <path d="M12 8v4m0 4h.01"/>
+                    {% endif %}
+                  </svg>
+                  <span>{{ message }}</span>
+                </div>
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endwith %}
+
+        <form action="/register_user" method="post" class="form">
+          <div class="field">
+            <label for="username" class="field-label">Username</label>
+            <div class="input-wrap has-icon">
+              <span class="input-icon" aria-hidden="true">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="8" r="4"/>
+                  <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
+                </svg>
+              </span>
+              <input id="username" type="text" name="username" placeholder="Choose a unique username" required autocomplete="username">
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field-head">
+              <label for="password" class="field-label">Password</label>
+              <span class="field-hint">Min 4 characters</span>
+            </div>
+            <div class="input-wrap has-icon">
+              <span class="input-icon" aria-hidden="true">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="4" y="11" width="16" height="9" rx="2"/>
+                  <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+                </svg>
+              </span>
+              <input id="password" type="password" name="password" placeholder="Create a password" minlength="4" required autocomplete="new-password">
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary">
+            <span>Create Account</span>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14m-6-6 6 6-6 6"/>
+            </svg>
+          </button>
+        </form>
+
+        <p class="auth-switch">
+          Already have an account? <a href="/">Sign in instead</a>
+        </p>
+      </section>
+    </div>
+  </main>
+</body>
+
+</html>
